@@ -1,0 +1,54 @@
+{
+  "name": "naplata-parkinga",
+  "version": "1.0.0",
+  "description": "Mobilna aplikacija za naplatu i kontrolu parkinga (ANPR)",
+  "productName": "Naplata Parkinga",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "lint": "prettier --write \"**/*.{js,vue,css,scss,html,md,json}\" --ignore-path .gitignore && eslint --fix -c ./eslint.config.js \"./src*/**/*.{js,cjs,mjs,vue}\"",
+    "lint:check": "prettier --check \"**/*.{js,vue,css,scss,html,md,json}\" --ignore-path .gitignore && eslint -c ./eslint.config.js \"./src*/**/*.{js,cjs,mjs,vue}\"",
+    "dev": "quasar dev",
+    "dev:android": "quasar dev -m capacitor -T android",
+    "build": "quasar build",
+    "build:android": "quasar build -m capacitor -T android",
+    "postinstall": "quasar prepare --silent"
+  },
+  "dependencies": {
+    "@capacitor/camera": "^8.1.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/geolocation": "^8.0.0",
+    "@capacitor/network": "^8.0.0",
+    "@capacitor/share": "^8.0.0",
+    "@quasar/extras": "^2.1.0",
+    "@supabase/supabase-js": "^2.119.2",
+    "quasar": "^2.35.6",
+    "vue": "^3.5.22",
+    "vue-i18n": "^11.3.0",
+    "vue-router": "^5.0.6"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@intlify/unplugin-vue-i18n": "^11.0.0",
+    "@quasar/app-vite": "^3.10.4",
+    "@vue/eslint-config-prettier": "^10.2.0",
+    "autoprefixer": "^10.4.27",
+    "eslint": "^10.8.0",
+    "eslint-plugin-vue": "^10.8.0",
+    "globals": "^17.4.0",
+    "postcss": "^8.5.8",
+    "prettier": "^3.8.1",
+    "vite-plugin-checker": "^0.14.5",
+    "vue-eslint-parser": "^10.4.0"
+  },
+  "keywords": [
+    "quasar",
+    "capacitor",
+    "supabase",
+    "parking",
+    "anpr"
+  ],
+  "engines": {
+    "node": ">= 26 || ^24 || ^22.12"
+  }
+}
