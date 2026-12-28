@@ -15,7 +15,7 @@
             icon="close"
             color="dark"
             class="absolute-top-right q-ma-xs"
-            @click="foto = null"
+            @click="oslobodiFoto"
           />
         </div>
         <div
@@ -53,7 +53,15 @@
           </div>
         </div>
 
-        <!-- Ručni unos registarske oznake ispod fotografije (kasnije automatski puni ML model) -->
+        <!-- Status automatskog AI prepoznavanja tablice -->
+        <q-banner v-if="ocitavamTablicu" dense rounded class="bg-blue-1 text-primary q-mb-md">
+          <template #avatar>
+            <q-spinner color="primary" size="22px" />
+          </template>
+          <div class="text-caption text-weight-medium">{{ $t('kontrola.anprUcitavanje') }}</div>
+        </q-banner>
+
+        <!-- Unos registarske oznake (automatski puni ANPR model ili ručni ispravak) -->
         <q-form @submit="provjeri">
           <q-input
             v-model="registracija"
@@ -63,6 +71,7 @@
             maxlength="20"
             input-class="text-uppercase text-weight-bold text-h6"
             class="q-mb-md"
+            :loading="ocitavamTablicu"
             :rules="[
               (v) => !!v?.trim() || $t('greske.obavezno'),
               (v) => normalizirajRegistraciju(v).length >= 3 || $t('greske.neispravnaTablica'),
@@ -208,7 +217,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import { Capacitor } from '@capacitor/core'
@@ -237,24 +246,61 @@ const napomena = ref('')
 const lokacija = ref(null)
 
 const trazimLokaciju = ref(false)
+const ocitavamTablicu = ref(false)
 const provjeravam = ref(false)
 const spremam = ref(false)
 
 const OPCIJE_SLIKE = { quality: 70, webUseInput: true }
 
+function oslobodiFoto() {
+  if (foto.value?.startsWith('blob:')) {
+    URL.revokeObjectURL(foto.value)
+  }
+  foto.value = null
+}
+
 async function postaviSliku(slika) {
-  foto.value = slika.uri ? Capacitor.convertFileSrc(slika.uri) : slika.webPath
+  oslobodiFoto()
+  const izvor = slika.webPath || (slika.uri ? Capacitor.convertFileSrc(slika.uri) : null)
+  if (!izvor) return
+
+  // Pretvaranje u lokalni Blob URL s ispravnim image/* tipom (pouzdano radi na Android Photo Pickeru i kameri)
+  try {
+    const res = await fetch(izvor)
+    const rawBlob = await res.blob()
+    const imgBlob = rawBlob.type?.startsWith('image/')
+      ? rawBlob
+      : new Blob([rawBlob], { type: 'image/jpeg' })
+    foto.value = URL.createObjectURL(imgBlob)
+  } catch {
+    foto.value = izvor
+  }
+
   rezultat.value = null
 
-  // Priprema za kasniji ML model: ako je ANPR URL postavljen, automatski popunjava tablicu
+  // Automatsko prepoznavanje tablice putem YOLOv5s + fast-plate-ocr ANPR servisa
   if (jeAnprAktivan) {
+    ocitavamTablicu.value = true
     try {
       const anpr = await prepoznajRegistraciju(foto.value)
       if (anpr.registracija) {
         registracija.value = urediUnosRegistracije(anpr.registracija)
+        const postotak = Math.round((anpr.pouzdanost ?? 0) * 100)
+        $q.notify({
+          type: 'positive',
+          message: t('kontrola.anprPrepoznato', { reg: registracija.value, postotak }),
+          timeout: 2500,
+        })
+        if (online.value) {
+          await provjeri()
+        }
+      } else {
+        $q.notify({ type: 'info', message: t('kontrola.anprNijePronadena') })
       }
     } catch {
       $q.notify({ type: 'warning', message: t('kontrola.anprGreska') })
+    } finally {
+      ocitavamTablicu.value = false
     }
   }
 }
@@ -350,9 +396,11 @@ async function podijeliRezultat() {
 }
 
 function ocistiSve() {
-  foto.value = null
+  oslobodiFoto()
   registracija.value = ''
   rezultat.value = null
   napomena.value = ''
 }
+
+onUnmounted(oslobodiFoto)
 </script>

@@ -118,6 +118,30 @@ export function dohvatiCacheKarata() {
   }
 }
 
+// Provjerava ima li prijavljeni korisnik već aktivnu parkirnu kartu za unesenu registraciju
+export async function dohvatiAktivnuKartuZaVozilo(registracija) {
+  const regNorm = normalizirajRegistraciju(registracija)
+  if (!regNorm) return null
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return null
+
+  const { data, error } = await supabase
+    .from('parkirne_karte')
+    .select('*, zona:zone_parkinga(id, sifra, naziv, boja, cijena_po_satu)')
+    .eq('user_id', user.id)
+    .eq('registracija_norm', regNorm)
+    .gt('vrijeme_isteka', new Date().toISOString())
+    .order('vrijeme_isteka', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+  if (error) throw error
+  return data
+}
+
 // Poziva sigurnu RPC funkciju na bazi (baza računa iznos i vrijeme_isteka)
 export async function platiParking({
   registracija,

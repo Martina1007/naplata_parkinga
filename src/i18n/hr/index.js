@@ -79,6 +79,15 @@ export default {
     ukupnoZaPlatiti: 'Ukupno',
     potvrdiGumb: 'Plati parking',
     uspjesno: 'Parkirna karta je uspješno plaćena!',
+    aktivnaNapomena: 'Vozilo {reg} već ima aktivan parking u zoni {zona} do {vrijeme}.',
+    vecPlacenoIstaZonaNaslov: 'Parking je već plaćen',
+    vecPlacenoIstaZonaPoruka:
+      'Za vozilo {reg} već imate aktivan parking u zoni {zona} do {vrijeme}. Želite li produžiti postojeću kartu za 1 sat?',
+    produziZa1hGumb: 'Produži za 1 sat',
+    vecPlacenoDrugaZonaNaslov: 'Aktivan parking u drugoj zoni',
+    vecPlacenoDrugaZonaPoruka:
+      'Vozilo {reg} već ima aktivan parking u zoni {staraZona} do {vrijeme}. Jeste li sigurni da želite platiti novu kartu u zoni {novaZona}?',
+    platiSvejednoGumb: 'Da, plati novu kartu',
   },
 
   karte: {
@@ -130,7 +139,10 @@ export default {
     zapisnikSpremljen: 'Zapisnik kontrole je spremljen!',
     nemaKontrola: 'Još nema spremljenih kontrola.',
     prikaziNaKarti: 'Prikaži lokaciju kontrole na karti',
-    anprGreska: 'Automatsko očitanje nije uspjelo — upišite tablicu ručno.',
+    anprUcitavanje: 'Prepoznavanje registarske oznake...',
+    anprPrepoznato: 'Prepoznata tablica: {reg} ({postotak}%)',
+    anprNijePronadena: 'Tablica nije pronađena na slici — upišite je ručno.',
+    anprGreska: 'ANPR servis nije dostupan — upišite tablicu ručno.',
   },
 
   zone: {
@@ -154,6 +166,11 @@ export default {
     autoLokacijaOpis: 'Automatski bilježi lokaciju pri plaćanju i kontroli',
     zadanaTablica: 'Zadana registarska oznaka',
     zadanaTablicaOpis: 'Automatski se popunjava pri kupnji nove karte',
+    anprAdresa: 'Adresa ANPR (AI) servisa',
+    anprAdresaOpis: 'Ostavi prazno za automatsku adresu ({url})',
+    anprTestiraj: 'Testiraj vezu',
+    anprVezaOk: 'ANPR servis je aktivan (model: {model})',
+    anprVezaGreska: 'ANPR servis nije dostupan na toj adresi',
   },
 
   oAplikaciji: {

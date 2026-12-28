@@ -56,6 +56,36 @@
               />
             </q-item-section>
           </q-item>
+
+          <!-- 5. Adresa ANPR (AI) servisa za kontrolora -->
+          <q-item v-if="jeAdmin">
+            <q-item-section avatar
+              ><q-icon name="document_scanner" color="primary"
+            /></q-item-section>
+            <q-item-section>
+              <q-input
+                v-model="postavke.anprUrl"
+                :label="$t('postavke.anprAdresa')"
+                :hint="$t('postavke.anprAdresaOpis', { url: zadaniAnprUrl() })"
+                :placeholder="zadaniAnprUrl()"
+                dense
+                clearable
+              />
+              <div class="q-mt-sm">
+                <q-btn
+                  outline
+                  dense
+                  size="sm"
+                  color="primary"
+                  icon="wifi_tethering"
+                  no-caps
+                  :label="$t('postavke.anprTestiraj')"
+                  :loading="testiramAnpr"
+                  @click="provjeriAnpr"
+                />
+              </div>
+            </q-item-section>
+          </q-item>
         </q-list>
       </q-card>
     </div>
@@ -63,11 +93,34 @@
 </template>
 
 <script setup>
+import { ref } from 'vue'
+import { useQuasar } from 'quasar'
+import { useI18n } from 'vue-i18n'
+import { jeAdmin } from '@/services/auth'
 import { postavke } from '@/services/postavke'
-import { urediUnosRegistracije } from '@/services/anpr'
+import { urediUnosRegistracije, zadaniAnprUrl, testirajAnprVezu } from '@/services/anpr'
+
+const $q = useQuasar()
+const { t } = useI18n()
+const testiramAnpr = ref(false)
 
 const jezici = [
   { label: 'HR', value: 'hr' },
   { label: 'EN', value: 'en-US' },
 ]
+
+async function provjeriAnpr() {
+  testiramAnpr.value = true
+  try {
+    const res = await testirajAnprVezu()
+    $q.notify({
+      type: 'positive',
+      message: t('postavke.anprVezaOk', { model: res.model || 'ANPR' }),
+    })
+  } catch {
+    $q.notify({ type: 'negative', message: t('postavke.anprVezaGreska') })
+  } finally {
+    testiramAnpr.value = false
+  }
+}
 </script>

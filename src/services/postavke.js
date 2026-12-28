@@ -1,4 +1,4 @@
-// Trajne postavke aplikacije u lokalnoj pohrani (localStorage) - 4 opcije
+// Trajne postavke aplikacije u lokalnoj pohrani (localStorage)
 import { reactive, watch } from 'vue'
 
 const KLJUC = 'naplata_parkinga_postavke'
@@ -7,6 +7,7 @@ const ZADANO = {
   tamniNacin: false,
   autoLokacija: true,
   zadanaRegistracija: '',
+  anprUrl: '',
 }
 
 function ucitaj() {

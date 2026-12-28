@@ -43,6 +43,15 @@ npm.cmd run dev:android
 npm.cmd run build:android
 ```
 
-## 4. Kasnija integracija ML modela (ANPR)
+## 4. Automatsko prepoznavanje tablica (ANPR — YOLOv5s + fast-plate-ocr)
 
-Sučelje za model je već pripremljeno u `src/services/anpr.js`. Kad ML model bude spreman (npr. preko FastAPI/Flask endpointa), dovoljno je u `.env` dodati `VITE_ANPR_API_URL=...` i kamera će automatski slati fotografiju na prepoznavanje te popunjavati registarsku oznaku!
+Aplikacija je spojena na lokalni FastAPI poslužitelj (`C:\Users\Martina\Desktop\Osnove AI\projekt_reg_oznake\anpr_server.py`) koji koristi najbolji istrenirani model (**YOLOv5s**, mAP@50 = 97,38%, mAP@50-95 = 81,95%) i `fast-plate-ocr`:
+
+```powershell
+cd "C:\Users\Martina\Desktop\Osnove AI\projekt_reg_oznake"
+.\.venv\Scripts\python.exe anpr_server.py
+```
+
+- U web pregledniku aplikacija se automatski spaja na `http://localhost:8000/api/prepoznaj`.
+- U Android emulatoru automatski koristi `http://10.0.2.2:8000/api/prepoznaj`.
+- Za fizički mobitel adresu možeš promijeniti i testirati direktno u aplikaciji pod **Postavke → Adresa ANPR (AI) servisa** (bez ponovnog builda).

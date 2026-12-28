@@ -79,6 +79,15 @@ export default {
     ukupnoZaPlatiti: 'Total',
     potvrdiGumb: 'Pay parking',
     uspjesno: 'Parking ticket paid successfully!',
+    aktivnaNapomena: 'Vehicle {reg} already has active parking in {zona} until {vrijeme}.',
+    vecPlacenoIstaZonaNaslov: 'Parking already paid',
+    vecPlacenoIstaZonaPoruka:
+      'Vehicle {reg} already has an active ticket in {zona} until {vrijeme}. Would you like to extend the existing ticket by 1 hour?',
+    produziZa1hGumb: 'Extend by 1 hour',
+    vecPlacenoDrugaZonaNaslov: 'Active parking in another zone',
+    vecPlacenoDrugaZonaPoruka:
+      'Vehicle {reg} already has active parking in {staraZona} until {vrijeme}. Are you sure you want to pay for a new ticket in {novaZona}?',
+    platiSvejednoGumb: 'Yes, pay new ticket',
   },
 
   karte: {
@@ -130,7 +139,10 @@ export default {
     zapisnikSpremljen: 'Inspection record saved!',
     nemaKontrola: 'No saved inspections yet.',
     prikaziNaKarti: 'View inspection location on map',
-    anprGreska: 'Automatic recognition failed — please enter the plate manually.',
+    anprUcitavanje: 'Recognizing license plate...',
+    anprPrepoznato: 'Plate recognized: {reg} ({postotak}%)',
+    anprNijePronadena: 'No license plate detected — please enter it manually.',
+    anprGreska: 'ANPR service unavailable — please enter the plate manually.',
   },
 
   zone: {
@@ -154,6 +166,11 @@ export default {
     autoLokacijaOpis: 'Automatically capture location when paying or inspecting',
     zadanaTablica: 'Default license plate',
     zadanaTablicaOpis: 'Pre-filled automatically when buying a new ticket',
+    anprAdresa: 'ANPR (AI) service URL',
+    anprAdresaOpis: 'Leave empty for default ({url})',
+    anprTestiraj: 'Test connection',
+    anprVezaOk: 'ANPR service is online (model: {model})',
+    anprVezaGreska: 'ANPR service is not reachable at that address',
   },
 
   oAplikaciji: {

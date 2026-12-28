@@ -38,6 +38,27 @@
             >
               <template #prepend><q-icon name="directions_car" color="primary" /></template>
             </q-input>
+
+            <!-- Informativna traka ako odabrano vozilo već ima aktivnu kartu -->
+            <q-banner
+              v-if="aktivnaKartaOdabranogVozila"
+              dense
+              rounded
+              class="bg-amber-1 text-dark q-mt-sm"
+            >
+              <template #avatar>
+                <q-icon name="info" color="warning" />
+              </template>
+              <div class="text-caption">
+                {{
+                  $t('plati.aktivnaNapomena', {
+                    reg: aktivnaKartaOdabranogVozila.registracija,
+                    zona: aktivnaKartaOdabranogVozila.zona?.naziv || '',
+                    vrijeme: formatSatMinuta(aktivnaKartaOdabranogVozila.vrijeme_isteka),
+                  })
+                }}
+              </div>
+            </q-banner>
           </div>
 
           <!-- 2. Odabir zone parkinga -->
@@ -184,13 +205,16 @@ import {
   dohvatiCacheZona,
   dohvatiNacinePlacanja,
   dohvatiMojaVozila,
+  dohvatiMojeKarte,
+  dohvatiAktivnuKartuZaVozilo,
   platiParking,
+  produziParking,
   porukaGreskeBaze,
 } from '@/services/parking'
 import { normalizirajRegistraciju, urediUnosRegistracije } from '@/services/anpr'
 import { postavke } from '@/services/postavke'
 import { online } from '@/services/mreza'
-import { formatEuro, formatSatMinuta } from '@/utils/format'
+import { formatEuro, formatSatMinuta, jeKartaAktivna } from '@/utils/format'
 
 const $q = useQuasar()
 const { t } = useI18n()
@@ -202,12 +226,19 @@ const zonaId = ref(null)
 const naciniPlacanja = ref([])
 const nacinPlacanjaId = ref(null)
 const vozila = ref([])
+const mojeKarte = ref([])
 const brojSati = ref(1)
 const lokacija = ref(null)
 const trazimLokaciju = ref(false)
 const slanje = ref(false)
 
 const opcijeSati = [1, 2, 3, 4, 5].map((s) => ({ label: `${s} h`, value: s }))
+
+const aktivnaKartaOdabranogVozila = computed(() => {
+  const norm = normalizirajRegistraciju(registracija.value)
+  if (!norm) return null
+  return mojeKarte.value.find((k) => k.registracija_norm === norm && jeKartaAktivna(k)) || null
+})
 
 const odabranaZona = computed(() => zone.value.find((z) => z.id === zonaId.value) || null)
 const ukupniIznos = computed(() =>
@@ -232,14 +263,16 @@ async function dohvatiLokaciju() {
 
 async function ucitajPodatke() {
   try {
-    const [z, np, mv] = await Promise.all([
+    const [z, np, mv, mk] = await Promise.all([
       dohvatiZone(true),
       dohvatiNacinePlacanja(),
       dohvatiMojaVozila(),
+      dohvatiMojeKarte(),
     ])
     zone.value = z
     naciniPlacanja.value = np
     vozila.value = mv
+    mojeKarte.value = mk
     if (!zonaId.value && z.length) zonaId.value = z[0].id
     if (!nacinPlacanjaId.value && np.length) nacinPlacanjaId.value = np[0].id
     if (!registracija.value && mv.length) registracija.value = mv[0].registracija
@@ -254,7 +287,7 @@ onMounted(() => {
   if (postavke.autoLokacija) dohvatiLokaciju()
 })
 
-async function potvrdiPlacanje() {
+async function izvrsiPlacanje() {
   slanje.value = true
   try {
     await platiParking({
@@ -272,5 +305,67 @@ async function potvrdiPlacanje() {
   } finally {
     slanje.value = false
   }
+}
+
+async function izvrsiProduzenje(kartaId) {
+  slanje.value = true
+  try {
+    await produziParking(kartaId, 1)
+    $q.notify({ type: 'positive', message: t('karte.produzenoPoruka') })
+    router.push('/karte')
+  } catch (err) {
+    $q.notify({ type: 'negative', message: porukaGreskeBaze(err, t) })
+  } finally {
+    slanje.value = false
+  }
+}
+
+async function potvrdiPlacanje() {
+  slanje.value = true
+  let aktivna = null
+  try {
+    aktivna = await dohvatiAktivnuKartuZaVozilo(registracija.value)
+  } catch (err) {
+    slanje.value = false
+    $q.notify({ type: 'negative', message: porukaGreskeBaze(err, t) })
+    return
+  }
+  slanje.value = false
+
+  // 1. Isto vozilo već ima aktivnu kartu u ISTOJ zoni -> ponudi produženje za +1h
+  if (aktivna && Number(aktivna.zona_id) === Number(zonaId.value)) {
+    $q.dialog({
+      title: t('plati.vecPlacenoIstaZonaNaslov'),
+      message: t('plati.vecPlacenoIstaZonaPoruka', {
+        reg: aktivna.registracija,
+        zona: aktivna.zona?.naziv || odabranaZona.value?.naziv || '',
+        vrijeme: formatSatMinuta(aktivna.vrijeme_isteka),
+      }),
+      cancel: { label: t('opcenito.odustani'), flat: true, noCaps: true },
+      ok: { label: t('plati.produziZa1hGumb'), color: 'positive', unelevated: true, noCaps: true },
+      persistent: true,
+    }).onOk(() => izvrsiProduzenje(aktivna.id))
+    return
+  }
+
+  // 2. Isto vozilo već ima aktivnu kartu u DRUGOJ zoni -> traži potvrdu korisnika
+  if (aktivna && Number(aktivna.zona_id) !== Number(zonaId.value)) {
+    $q.dialog({
+      title: t('plati.vecPlacenoDrugaZonaNaslov'),
+      message: t('plati.vecPlacenoDrugaZonaPoruka', {
+        reg: aktivna.registracija,
+        staraZona: aktivna.zona?.naziv || '',
+        vrijeme: formatSatMinuta(aktivna.vrijeme_isteka),
+        novaZona: odabranaZona.value?.naziv || '',
+      }),
+      cancel: { label: t('opcenito.odustani'), flat: true, noCaps: true },
+      ok: { label: t('plati.platiSvejednoGumb'), color: 'warning', unelevated: true, noCaps: true },
+      persistent: true,
+    }).onOk(() => izvrsiPlacanje())
+    return
+  }
+
+  // 3. Nema aktivne karte -> izvrši novo plaćanje
+  await izvrsiPlacanje()
 }
 </script>
