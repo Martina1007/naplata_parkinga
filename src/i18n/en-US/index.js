@@ -143,6 +143,20 @@ export default {
     anprPrepoznato: 'Plate recognized: {reg} ({postotak}%)',
     anprNijePronadena: 'No license plate detected — please enter it manually.',
     anprGreska: 'ANPR service unavailable — please enter the plate manually.',
+    offlineNapomena:
+      'You are offline. You can take a photo, enter the plate and save the inspection locally — it will sync automatically when back online.',
+    spremiLokalnoGumb: 'Save on device (offline)',
+    popisNedostupanOffline:
+      'Saved inspections from the server will appear when you are back online.',
+  },
+
+  red: {
+    naslov: 'Waiting for internet',
+    posalji: 'Send',
+    cekaSlanje: 'waiting to sync',
+    spremljenoLokalno:
+      'Inspection and photo saved on this device. They will be sent when back online.',
+    poslano: 'Synced inspections: {broj}',
   },
 
   zone: {

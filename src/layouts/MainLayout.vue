@@ -86,7 +86,7 @@
 
               <q-separator />
 
-              <q-item v-close-popup clickable @click="odjavi">
+              <q-item v-close-popup clickable :disable="!online" @click="odjavi">
                 <q-item-section avatar><q-icon name="logout" color="negative" /></q-item-section>
                 <q-item-section>{{ $t('auth.odjava') }}</q-item-section>
               </q-item>
@@ -133,7 +133,7 @@
 
         <template v-if="jePrijavljen">
           <q-separator class="q-my-sm" />
-          <q-item clickable @click="odjavi">
+          <q-item clickable :disable="!online" @click="odjavi">
             <q-item-section avatar><q-icon name="logout" color="negative" /></q-item-section>
             <q-item-section class="text-negative">{{ $t('auth.odjava') }}</q-item-section>
           </q-item>
@@ -165,7 +165,11 @@
             icon="history"
             :label="$t('izbornik.povijestKratko')"
             no-caps
-          />
+          >
+            <q-badge v-if="mojRed.length" color="warning" text-color="dark" floating>
+              {{ mojRed.length }}
+            </q-badge>
+          </q-route-tab>
           <q-route-tab to="/zone" icon="map" :label="$t('izbornik.zoneKratko')" no-caps />
           <q-route-tab to="/postavke" icon="settings" :label="$t('izbornik.postavke')" no-caps />
         </template>
@@ -196,7 +200,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watchEffect, onMounted } from 'vue'
+import { ref, computed, watch, watchEffect, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
@@ -211,10 +215,11 @@ import {
 } from '@/services/auth'
 import { postavke } from '@/services/postavke'
 import { online, pratiMrezu } from '@/services/mreza'
+import { mojRed, posaljiRed } from '@/services/red'
 
 const router = useRouter()
 const $q = useQuasar()
-const { locale } = useI18n({ useScope: 'global' })
+const { t, locale } = useI18n({ useScope: 'global' })
 
 const izbornikOtvoren = ref(false)
 const jezici = [
@@ -231,6 +236,18 @@ onMounted(() => {
   osigurajAuth()
   pratiMrezu()
 })
+
+// Automatsko slanje kontrola iz offline reda: pri pokretanju, kad se veza vrati i kad Supabase obnovi prijavu
+watch(
+  [online, korisnik],
+  async () => {
+    const broj = await posaljiRed()
+    if (broj) {
+      $q.notify({ type: 'positive', message: t('red.poslano', { broj }) })
+    }
+  },
+  { immediate: true },
+)
 
 const stavkeIzbornika = computed(() => {
   const stavke = [{ label: 'izbornik.pocetna', icon: 'home', link: '/' }]

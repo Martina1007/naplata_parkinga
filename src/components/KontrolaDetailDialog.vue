@@ -86,6 +86,7 @@
           icon="delete"
           color="negative"
           no-caps
+          :disable="!online"
           :label="$t('opcenito.obrisi')"
           @click="obrisi"
         />
@@ -107,6 +108,7 @@ import {
   kopirajKoordinate,
   porukaGreskeBaze,
 } from '@/services/parking'
+import { online } from '@/services/mreza'
 import { formatDatumVrijeme } from '@/utils/format'
 
 const $q = useQuasar()

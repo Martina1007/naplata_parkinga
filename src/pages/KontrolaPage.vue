@@ -61,8 +61,16 @@
           <div class="text-caption text-weight-medium">{{ $t('kontrola.anprUcitavanje') }}</div>
         </q-banner>
 
+        <!-- Obavijest o radu bez interneta (lokalna pohrana i naknadno slanje) -->
+        <q-banner v-if="!online" dense rounded class="bg-amber-1 text-dark q-mb-md">
+          <template #avatar>
+            <q-icon name="cloud_off" color="warning" />
+          </template>
+          <div class="text-caption">{{ $t('kontrola.offlineNapomena') }}</div>
+        </q-banner>
+
         <!-- Unos registarske oznake (automatski puni ANPR model ili ručni ispravak) -->
-        <q-form @submit="provjeri">
+        <q-form @submit="online ? provjeri() : spremiOffline()">
           <q-input
             v-model="registracija"
             :label="$t('kontrola.upisiTablicu')"
@@ -84,7 +92,42 @@
             </template>
           </q-input>
 
+          <!-- Kad nema interneta: GPS i napomena su dostupni odmah za lokalno spremanje -->
+          <div v-if="!online" class="q-gutter-y-sm q-mb-md">
+            <q-field :label="$t('kontrola.lokacijaKontrole')" stack-label outlined dense>
+              <template #prepend><q-icon name="place" color="primary" /></template>
+              <template #control>
+                <div v-if="lokacija" class="self-center full-width text-caption">
+                  {{ lokacija.lat.toFixed(5) }}, {{ lokacija.lng.toFixed(5) }}
+                </div>
+                <div v-else class="self-center full-width text-caption text-grey-7">
+                  {{ $t('plati.nemaLokacije') }}
+                </div>
+              </template>
+              <template #append>
+                <q-btn
+                  flat
+                  round
+                  dense
+                  icon="my_location"
+                  :loading="trazimLokaciju"
+                  @click="dohvatiLokaciju"
+                />
+              </template>
+            </q-field>
+
+            <q-input
+              v-model="napomena"
+              :label="$t('kontrola.napomena')"
+              outlined
+              dense
+              type="textarea"
+              autogrow
+            />
+          </div>
+
           <q-btn
+            v-if="online"
             type="submit"
             color="primary"
             size="lg"
@@ -94,10 +137,25 @@
             class="full-width"
             :label="$t('kontrola.provjeriGumb')"
             :loading="provjeravam"
-            :disable="!online"
+          />
+          <q-btn
+            v-else
+            type="submit"
+            color="warning"
+            text-color="dark"
+            size="lg"
+            unelevated
+            no-caps
+            icon="save"
+            class="full-width"
+            :label="$t('kontrola.spremiLokalnoGumb')"
+            :loading="spremam"
           />
         </q-form>
       </q-card>
+
+      <!-- Kontrole spremljene na uređaj koje čekaju povratak interneta -->
+      <RedZaSlanje />
 
       <!-- Rezultat provjere naplate -->
       <q-card
@@ -231,10 +289,12 @@ import {
   prepoznajRegistraciju,
 } from '@/services/anpr'
 import { provjeriRegistraciju, spremiFotoKontrole, spremiKontrolu } from '@/services/kontrola'
+import { dodajURed } from '@/services/red'
 import { kartaUrl, porukaGreskeBaze } from '@/services/parking'
 import { postavke } from '@/services/postavke'
 import { online } from '@/services/mreza'
 import { formatDatumVrijeme, formatTrajanjeMinuta } from '@/utils/format'
+import RedZaSlanje from '@/components/RedZaSlanje.vue'
 
 const $q = useQuasar()
 const { t } = useI18n()
@@ -259,26 +319,51 @@ function oslobodiFoto() {
   foto.value = null
 }
 
+function mozePrikazatiSliku(url) {
+  return new Promise((resolve) => {
+    const img = new Image()
+    img.onload = () => resolve(true)
+    img.onerror = () => resolve(false)
+    img.src = url
+  })
+}
+
 async function postaviSliku(slika) {
   oslobodiFoto()
   const izvor = slika.webPath || (slika.uri ? Capacitor.convertFileSrc(slika.uri) : null)
-  if (!izvor) return
+  const jeHeic = /\.heic$|\.heif$/i.test(slika.uri || '')
+  const jpegThumbnail = slika.thumbnail ? `data:image/jpeg;base64,${slika.thumbnail}` : null
 
-  // Pretvaranje u lokalni Blob URL s ispravnim image/* tipom (pouzdano radi na Android Photo Pickeru i kameri)
-  try {
-    const res = await fetch(izvor)
-    const rawBlob = await res.blob()
-    const imgBlob = rawBlob.type?.startsWith('image/')
-      ? rawBlob
-      : new Blob([rawBlob], { type: 'image/jpeg' })
-    foto.value = URL.createObjectURL(imgBlob)
-  } catch {
-    foto.value = izvor
+  // Samsung galerija često sprema fotografije u HEIC formatu koji WebView <img> ne podržava;
+  // tada koristimo JPEG koji je Capacitor Camera već dekodirao u slika.thumbnail
+  if (jeHeic && jpegThumbnail) {
+    foto.value = jpegThumbnail
+  } else if (izvor) {
+    try {
+      const res = await fetch(izvor)
+      const rawBlob = await res.blob()
+      const imgBlob = rawBlob.type?.startsWith('image/')
+        ? rawBlob
+        : new Blob([rawBlob], { type: 'image/jpeg' })
+      const blobUrl = URL.createObjectURL(imgBlob)
+      if (await mozePrikazatiSliku(blobUrl)) {
+        foto.value = blobUrl
+      } else {
+        URL.revokeObjectURL(blobUrl)
+        foto.value = jpegThumbnail || izvor
+      }
+    } catch {
+      foto.value = jpegThumbnail || izvor
+    }
+  } else if (jpegThumbnail) {
+    foto.value = jpegThumbnail
   }
 
+  if (!foto.value) return
   rezultat.value = null
 
   // Automatsko prepoznavanje tablice putem YOLOv5s + fast-plate-ocr ANPR servisa
+  // (samo popunjava polje; kontrolor zatim pregleda oznaku i klikne "Provjeri naplatu")
   if (jeAnprAktivan) {
     ocitavamTablicu.value = true
     try {
@@ -291,9 +376,6 @@ async function postaviSliku(slika) {
           message: t('kontrola.anprPrepoznato', { reg: registracija.value, postotak }),
           timeout: 2500,
         })
-        if (online.value) {
-          await provjeri()
-        }
       } else {
         $q.notify({ type: 'info', message: t('kontrola.anprNijePronadena') })
       }
@@ -350,8 +432,40 @@ async function provjeri() {
   }
 }
 
+async function spremiOffline() {
+  spremam.value = true
+  try {
+    await dodajURed(
+      {
+        registracijaUnos: registracija.value,
+        statusNaplate: rezultat.value
+          ? rezultat.value.placeno
+            ? 'placeno'
+            : 'nije_placeno'
+          : null,
+        kartaId: rezultat.value?.karta_id ?? null,
+        lat: lokacija.value?.lat ?? null,
+        lng: lokacija.value?.lng ?? null,
+        napomena: napomena.value,
+      },
+      foto.value,
+    )
+    $q.notify({ type: 'warning', message: t('red.spremljenoLokalno'), timeout: 3500 })
+    ocistiSve()
+  } catch (err) {
+    $q.notify({ type: 'negative', message: porukaGreskeBaze(err, t) })
+  } finally {
+    spremam.value = false
+  }
+}
+
 async function spremiZapisnik() {
   if (!rezultat.value) return
+  if (!online.value) {
+    await spremiOffline()
+    return
+  }
+
   spremam.value = true
   try {
     const putanjaFoto = foto.value ? await spremiFotoKontrole(foto.value) : null
@@ -367,6 +481,12 @@ async function spremiZapisnik() {
     $q.notify({ type: 'positive', message: t('kontrola.zapisnikSpremljen') })
     ocistiSve()
   } catch (err) {
+    // Ako je veza pukla usred spremanja, zapis ne propada nego ide u lokalni red
+    if (!online.value || err?.message?.includes('fetch')) {
+      spremam.value = false
+      await spremiOffline()
+      return
+    }
     $q.notify({ type: 'negative', message: porukaGreskeBaze(err, t) })
   } finally {
     spremam.value = false

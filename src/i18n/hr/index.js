@@ -143,6 +143,19 @@ export default {
     anprPrepoznato: 'Prepoznata tablica: {reg} ({postotak}%)',
     anprNijePronadena: 'Tablica nije pronađena na slici — upišite je ručno.',
     anprGreska: 'ANPR servis nije dostupan — upišite tablicu ručno.',
+    offlineNapomena:
+      'Nemate internetsku vezu. Možete uslikati vozilo, upisati tablicu i spremiti kontrolu lokalno na uređaj — poslat će se čim se veza vrati.',
+    spremiLokalnoGumb: 'Spremi na uređaj (bez interneta)',
+    popisNedostupanOffline: 'Spremljene kontrole iz baze prikazat će se čim se veza vrati.',
+  },
+
+  red: {
+    naslov: 'Čekaju internet',
+    posalji: 'Pošalji',
+    cekaSlanje: 'čeka slanje na server',
+    spremljenoLokalno:
+      'Kontrola i fotografija su spremljene na uređaj. Poslat će se kad se veza vrati.',
+    poslano: 'Poslano kontrola na server: {broj}',
   },
 
   zone: {

@@ -3,8 +3,11 @@
     <div class="sadrzaj-stranice q-gutter-y-md">
       <div class="row items-center">
         <div class="text-h6 text-weight-bold col">{{ $t('izbornik.povijestKontrola') }}</div>
-        <q-btn flat round icon="refresh" :loading="ucitavanje" @click="ucitaj" />
+        <q-btn flat round icon="refresh" :disable="!online" :loading="ucitavanje" @click="ucitaj" />
       </div>
+
+      <!-- Kontrole spremljene na uređaju bez interneta -->
+      <RedZaSlanje />
 
       <q-list v-if="kontrole.length" bordered separator class="kartica-mob">
         <q-item v-for="k in kontrole" :key="k.id" clickable @click="otvori(k)">
@@ -33,6 +36,7 @@
         </q-item>
       </q-list>
 
+      <p v-else-if="!online" class="text-grey-7">{{ $t('kontrola.popisNedostupanOffline') }}</p>
       <p v-else-if="!ucitavanje" class="text-grey-7">{{ $t('kontrola.nemaKontrola') }}</p>
 
       <q-page-sticky position="bottom-right" :offset="[18, 18]">
@@ -49,13 +53,16 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import { dohvatiKontrole, urlFotoKontrole } from '@/services/kontrola'
 import { porukaGreskeBaze } from '@/services/parking'
+import { online } from '@/services/mreza'
+import { mojRed } from '@/services/red'
 import { formatDatumVrijeme } from '@/utils/format'
 import KontrolaDetailDialog from '@/components/KontrolaDetailDialog.vue'
+import RedZaSlanje from '@/components/RedZaSlanje.vue'
 
 const $q = useQuasar()
 const { t } = useI18n()
@@ -66,6 +73,7 @@ const prikaziDetalje = ref(false)
 const odabranaKontrola = ref(null)
 
 async function ucitaj() {
+  if (!online.value) return
   ucitavanje.value = true
   try {
     kontrole.value = await dohvatiKontrole()
@@ -77,6 +85,8 @@ async function ucitaj() {
 }
 
 onMounted(ucitaj)
+// Osvježi popis kad se veza vrati ili kad se kontrole iz reda pošalju na server
+watch([online, () => mojRed.value.length], ucitaj)
 
 function otvori(k) {
   odabranaKontrola.value = k

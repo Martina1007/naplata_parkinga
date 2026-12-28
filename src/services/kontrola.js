@@ -42,21 +42,23 @@ export async function spremiKontrolu({
   lat = null,
   lng = null,
   napomena = null,
+  vrijemeKontrole = null,
 }) {
-  const { data, error } = await supabase
-    .from('kontrole')
-    .insert({
-      registracija_unos: registracijaUnos.trim().toUpperCase(),
-      registracija_norm: normalizirajRegistraciju(registracijaUnos),
-      status_naplate: statusNaplate,
-      karta_id: kartaId,
-      foto,
-      lat,
-      lng,
-      napomena: napomena?.trim() || null,
-    })
-    .select()
-    .single()
+  const redak = {
+    registracija_unos: registracijaUnos.trim().toUpperCase(),
+    registracija_norm: normalizirajRegistraciju(registracijaUnos),
+    status_naplate: statusNaplate,
+    karta_id: kartaId,
+    foto,
+    lat,
+    lng,
+    napomena: napomena?.trim() || null,
+  }
+  if (vrijemeKontrole) {
+    redak.vrijeme_kontrole = vrijemeKontrole
+  }
+
+  const { data, error } = await supabase.from('kontrole').insert(redak).select().single()
   if (error) throw error
   return data
 }
