@@ -57,14 +57,14 @@
             </q-item-section>
           </q-item>
 
-          <!-- 4. ANPR (AI) servis za kontrolora (samo prikaz adrese + test veze) -->
+          <!-- 4. ANPR (AI) servis za kontrolora (prikaz adrese + olovka za Wi-Fi/hotspot IP + test veze) -->
           <q-item v-if="jeAdmin">
             <q-item-section avatar
               ><q-icon name="document_scanner" color="primary"
             /></q-item-section>
             <q-item-section>
               <q-item-label>{{ $t('postavke.anprAdresa') }}</q-item-label>
-              <q-item-label caption class="ellipsis">{{ zadaniAnprUrl() }}</q-item-label>
+              <q-item-label caption class="ellipsis">{{ aktivnaAnprAdresa() }}</q-item-label>
               <div class="q-mt-sm">
                 <q-btn
                   outline
@@ -79,6 +79,17 @@
                 />
               </div>
             </q-item-section>
+            <q-item-section side top>
+              <q-btn
+                flat
+                round
+                dense
+                icon="edit"
+                color="primary"
+                :aria-label="$t('postavke.anprUrediNaslov')"
+                @click="urediAnprAdresu"
+              />
+            </q-item-section>
           </q-item>
         </q-list>
       </q-card>
@@ -92,7 +103,12 @@ import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import { jeAdmin } from '@/services/auth'
 import { postavke } from '@/services/postavke'
-import { urediUnosRegistracije, zadaniAnprUrl, testirajAnprVezu } from '@/services/anpr'
+import {
+  urediUnosRegistracije,
+  aktivnaAnprAdresa,
+  normalizirajAnprUrl,
+  testirajAnprVezu,
+} from '@/services/anpr'
 
 const $q = useQuasar()
 const { t } = useI18n()
@@ -102,6 +118,24 @@ const jezici = [
   { label: 'HR', value: 'hr' },
   { label: 'EN', value: 'en-US' },
 ]
+
+function urediAnprAdresu() {
+  $q.dialog({
+    title: t('postavke.anprUrediNaslov'),
+    message: t('postavke.anprUrediPoruka'),
+    prompt: {
+      model: postavke.anprUrl || '',
+      type: 'text',
+      placeholder: '192.168.43.12',
+    },
+    cancel: { label: t('opcenito.odustani'), flat: true, noCaps: true },
+    ok: { label: t('opcenito.spremi'), color: 'primary', unelevated: true, noCaps: true },
+    persistent: true,
+  }).onOk((vrijednost) => {
+    postavke.anprUrl = normalizirajAnprUrl(vrijednost)
+    $q.notify({ type: 'positive', message: t('opcenito.spremljeno') })
+  })
+}
 
 async function provjeriAnpr() {
   testiramAnpr.value = true

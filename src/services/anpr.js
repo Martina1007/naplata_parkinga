@@ -1,7 +1,25 @@
 // Modul za obradu i automatsko prepoznavanje registarskih oznaka (ANPR - YOLOv5s + fast-plate-ocr)
 import { Capacitor } from '@capacitor/core'
+import { postavke } from './postavke'
 
 const ENV_ANPR_URL = (import.meta.env.VITE_ANPR_API_URL || '').trim()
+
+// Omogućuje upis samo IP adrese (npr. "192.168.43.12") ili pune URL adrese
+export function normalizirajAnprUrl(unos) {
+  let tekst = String(unos || '').trim()
+  if (!tekst) return ''
+  if (!/^https?:\/\//i.test(tekst)) {
+    tekst = `http://${tekst}`
+  }
+  tekst = tekst.replace(/\/+$/, '')
+  if (!/:\d+(\/|$)/.test(tekst) && !tekst.startsWith('https://')) {
+    tekst = `${tekst}:8000`
+  }
+  if (!/\/api\/prepoznaj$/i.test(tekst)) {
+    tekst = `${tekst}/api/prepoznaj`
+  }
+  return tekst
+}
 
 // Zadana adresa ANPR servisa: fizički mobitel preko USB (adb reverse) koristi 127.0.0.1,
 // Android emulator koristi 10.0.2.2, a web preglednik localhost
@@ -13,12 +31,24 @@ export function zadaniAnprUrl() {
   return 'http://localhost:8000/api/prepoznaj'
 }
 
+export function aktivnaAnprAdresa() {
+  return normalizirajAnprUrl(postavke.anprUrl) || zadaniAnprUrl()
+}
+
 export function dohvatiKandidateAnprUrl() {
-  if (ENV_ANPR_URL) return [ENV_ANPR_URL]
+  const lista = []
+  const rucni = normalizirajAnprUrl(postavke.anprUrl)
+  if (rucni) lista.push(rucni)
+  if (ENV_ANPR_URL && !lista.includes(ENV_ANPR_URL)) lista.push(ENV_ANPR_URL)
+
   if (Capacitor.getPlatform() === 'android') {
-    return ['http://127.0.0.1:8000/api/prepoznaj', 'http://10.0.2.2:8000/api/prepoznaj']
+    for (const u of ['http://127.0.0.1:8000/api/prepoznaj', 'http://10.0.2.2:8000/api/prepoznaj']) {
+      if (!lista.includes(u)) lista.push(u)
+    }
+  } else if (!lista.includes('http://localhost:8000/api/prepoznaj')) {
+    lista.push('http://localhost:8000/api/prepoznaj')
   }
-  return ['http://localhost:8000/api/prepoznaj']
+  return lista
 }
 
 export const jeAnprAktivan = true

@@ -180,6 +180,9 @@ export default {
     zadanaTablica: 'Zadana registarska oznaka',
     zadanaTablicaOpis: 'Automatski se popunjava pri kupnji nove karte',
     anprAdresa: 'ANPR (AI) servis',
+    anprUrediNaslov: 'Wi-Fi / Hotspot adresa ANPR servisa',
+    anprUrediPoruka:
+      'Upišite IP adresu laptopa iz terminala (npr. 192.168.43.12) ili ostavite prazno za USB vezu.',
     anprTestiraj: 'Testiraj vezu',
     anprVezaOk: 'ANPR servis je aktivan (model: {model})',
     anprVezaGreska: 'ANPR servis trenutno nije dostupan',

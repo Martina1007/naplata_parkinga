@@ -181,6 +181,9 @@ export default {
     zadanaTablica: 'Default license plate',
     zadanaTablicaOpis: 'Pre-filled automatically when buying a new ticket',
     anprAdresa: 'ANPR (AI) service',
+    anprUrediNaslov: 'Wi-Fi / Hotspot ANPR address',
+    anprUrediPoruka:
+      'Enter the laptop IP shown in the terminal (e.g. 192.168.43.12) or leave empty for USB.',
     anprTestiraj: 'Test connection',
     anprVezaOk: 'ANPR service is online (model: {model})',
     anprVezaGreska: 'ANPR service is currently unavailable',
