@@ -180,22 +180,25 @@ export default {
     autoLokacijaOpis: 'Automatically capture location when paying or inspecting',
     zadanaTablica: 'Default license plate',
     zadanaTablicaOpis: 'Pre-filled automatically when buying a new ticket',
-    anprAdresa: 'ANPR (AI) service URL',
-    anprAdresaOpis: 'Leave empty for default ({url})',
+    anprAdresa: 'ANPR (AI) service',
     anprTestiraj: 'Test connection',
     anprVezaOk: 'ANPR service is online (model: {model})',
-    anprVezaGreska: 'ANPR service is not reachable at that address',
+    anprVezaGreska: 'ANPR service is currently unavailable',
   },
 
   oAplikaciji: {
     naslov: 'About the Application',
-    opis: 'Parking Pay lets drivers quickly purchase and track parking tickets, while enabling field inspectors to verify payment status using their mobile camera and license plate lookup.',
+    opis: 'Parking Pay lets drivers quickly purchase and extend parking tickets, track active tickets, and easily find their parked car on the map.',
+    opisAdmin:
+      'Parking Pay enables field inspectors to verify parking payments via camera and automatic plate recognition, work offline with automatic sync, and manage parking zones.',
     mogucnostiNaslov: 'What you can do',
     mogucnosti: {
       placanje: 'Purchase and extend parking tickets for any zone in just a few taps',
       karte: 'Track active and past tickets and share receipts instantly',
       lokacija: 'Save your parked car location and navigate back on the map',
-      kontrola: 'Capture vehicle photos in the field, verify payment status, and log inspections',
+      kontrola: 'Capture vehicle photos in the field, auto-read plates, and verify payment status',
+      offlineKontrola: 'Save inspections offline on the device and sync automatically when online',
+      zoneAdmin: 'Browse inspection history and manage parking zones and hourly rates',
     },
   },
 

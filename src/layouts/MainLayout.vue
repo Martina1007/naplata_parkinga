@@ -151,8 +151,17 @@
     </q-page-container>
 
     <!-- Donja navigacijska traka na mobitelu (upravljanje palcem) -->
-    <q-footer v-if="jePrijavljen && $q.screen.lt.md" bordered class="bg-white text-primary">
-      <q-tabs dense active-color="primary" indicator-color="primary" class="text-grey-7">
+    <q-footer
+      v-if="jePrijavljen && $q.screen.lt.md"
+      bordered
+      :class="$q.dark.isActive ? 'bg-dark text-blue-3' : 'bg-white text-primary'"
+    >
+      <q-tabs
+        dense
+        :active-color="$q.dark.isActive ? 'blue-3' : 'primary'"
+        :indicator-color="$q.dark.isActive ? 'blue-3' : 'primary'"
+        :class="$q.dark.isActive ? 'text-grey-4' : 'text-grey-7'"
+      >
         <template v-if="jeAdmin">
           <q-route-tab
             to="/kontrola"

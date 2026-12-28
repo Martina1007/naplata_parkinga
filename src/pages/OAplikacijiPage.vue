@@ -3,7 +3,9 @@
     <div class="sadrzaj-stranice">
       <q-card class="kartica-mob q-pa-lg">
         <div class="text-h5 text-weight-bold q-mb-sm">{{ $t('oAplikaciji.naslov') }}</div>
-        <p class="text-grey-8">{{ $t('oAplikaciji.opis') }}</p>
+        <p class="text-grey-8">
+          {{ jeAdmin ? $t('oAplikaciji.opisAdmin') : $t('oAplikaciji.opis') }}
+        </p>
 
         <div class="text-subtitle1 text-weight-bold q-mb-sm">
           {{ $t('oAplikaciji.mogucnostiNaslov') }}
@@ -20,5 +22,10 @@
 </template>
 
 <script setup>
-const stavke = ['placanje', 'karte', 'lokacija', 'kontrola']
+import { computed } from 'vue'
+import { jeAdmin } from '@/services/auth'
+
+const stavke = computed(() =>
+  jeAdmin.value ? ['kontrola', 'offlineKontrola', 'zoneAdmin'] : ['placanje', 'karte', 'lokacija'],
+)
 </script>

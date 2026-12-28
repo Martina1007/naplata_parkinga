@@ -38,8 +38,8 @@
             <q-item-section side><q-toggle v-model="postavke.autoLokacija" /></q-item-section>
           </q-item>
 
-          <!-- 4. Zadana registarska oznaka -->
-          <q-item>
+          <!-- 4. Zadana registarska oznaka (samo za klijenta) -->
+          <q-item v-if="!jeAdmin">
             <q-item-section avatar><q-icon name="directions_car" color="primary" /></q-item-section>
             <q-item-section>
               <q-input
@@ -57,20 +57,14 @@
             </q-item-section>
           </q-item>
 
-          <!-- 5. Adresa ANPR (AI) servisa za kontrolora -->
+          <!-- 4. ANPR (AI) servis za kontrolora (samo prikaz adrese + test veze) -->
           <q-item v-if="jeAdmin">
             <q-item-section avatar
               ><q-icon name="document_scanner" color="primary"
             /></q-item-section>
             <q-item-section>
-              <q-input
-                v-model="postavke.anprUrl"
-                :label="$t('postavke.anprAdresa')"
-                :hint="$t('postavke.anprAdresaOpis', { url: zadaniAnprUrl() })"
-                :placeholder="zadaniAnprUrl()"
-                dense
-                clearable
-              />
+              <q-item-label>{{ $t('postavke.anprAdresa') }}</q-item-label>
+              <q-item-label caption class="ellipsis">{{ zadaniAnprUrl() }}</q-item-label>
               <div class="q-mt-sm">
                 <q-btn
                   outline

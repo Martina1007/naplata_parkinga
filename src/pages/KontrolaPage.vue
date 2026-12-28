@@ -18,11 +18,7 @@
             @click="oslobodiFoto"
           />
         </div>
-        <div
-          v-else
-          class="q-pa-lg text-center rounded-borders q-mb-sm"
-          style="border: 2px dashed rgba(13, 71, 161, 0.25)"
-        >
+        <div v-else class="okvir-kamere q-pa-lg text-center rounded-borders q-mb-sm">
           <q-icon name="photo_camera" size="44px" color="grey-5" />
           <div class="text-caption text-grey-7 q-mt-xs">{{ $t('kontrola.uputaKamera') }}</div>
         </div>

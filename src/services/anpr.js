@@ -1,6 +1,5 @@
 // Modul za obradu i automatsko prepoznavanje registarskih oznaka (ANPR - YOLOv5s + fast-plate-ocr)
 import { Capacitor } from '@capacitor/core'
-import { postavke } from './postavke'
 
 const ENV_ANPR_URL = (import.meta.env.VITE_ANPR_API_URL || '').trim()
 
@@ -15,8 +14,6 @@ export function zadaniAnprUrl() {
 }
 
 export function dohvatiKandidateAnprUrl() {
-  const rucni = (postavke.anprUrl || '').trim()
-  if (rucni) return [rucni]
   if (ENV_ANPR_URL) return [ENV_ANPR_URL]
   if (Capacitor.getPlatform() === 'android') {
     return ['http://127.0.0.1:8000/api/prepoznaj', 'http://10.0.2.2:8000/api/prepoznaj']

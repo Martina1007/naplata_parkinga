@@ -179,22 +179,27 @@ export default {
     autoLokacijaOpis: 'Automatski bilježi lokaciju pri plaćanju i kontroli',
     zadanaTablica: 'Zadana registarska oznaka',
     zadanaTablicaOpis: 'Automatski se popunjava pri kupnji nove karte',
-    anprAdresa: 'Adresa ANPR (AI) servisa',
-    anprAdresaOpis: 'Ostavi prazno za automatsku adresu ({url})',
+    anprAdresa: 'ANPR (AI) servis',
     anprTestiraj: 'Testiraj vezu',
     anprVezaOk: 'ANPR servis je aktivan (model: {model})',
-    anprVezaGreska: 'ANPR servis nije dostupan na toj adresi',
+    anprVezaGreska: 'ANPR servis trenutno nije dostupan',
   },
 
   oAplikaciji: {
     naslov: 'O aplikaciji',
-    opis: 'Mobilna aplikacija Naplata Parkinga omogućuje vozačima brzu kupnju i praćenje parkirnih karata, a terenskim kontrolorima jednostavnu provjeru naplate putem kamere i registarske oznake.',
+    opis: 'Mobilna aplikacija Naplata Parkinga omogućuje vozačima brzu kupnju i produženje parkirnih karata, praćenje aktivnih karata te jednostavno pronalaženje parkiranog vozila.',
+    opisAdmin:
+      'Mobilna aplikacija Naplata Parkinga omogućuje terenskim kontrolorima brzu provjeru naplate putem kamere i automatskog prepoznavanja tablica, rad bez interneta te upravljanje parkirnim zonama.',
     mogucnostiNaslov: 'Što možete raditi u aplikaciji',
     mogucnosti: {
       placanje: 'Kupiti i produžiti parkirnu kartu za odabranu zonu u nekoliko dodira',
       karte: 'Pratiti aktivne i prethodne karte te jednim dodirom podijeliti potvrdu',
-      lokacija: 'Spremili lokaciju parkiranog vozila i lako se vratiti do njega na karti',
-      kontrola: 'Na terenu fotografirati vozilo, provjeriti status naplate i spremiti zapisnik',
+      lokacija: 'Spremiti lokaciju parkiranog vozila i lako se vratiti do njega na karti',
+      kontrola:
+        'Na terenu fotografirati vozilo, automatski očitati tablicu i provjeriti status naplate',
+      offlineKontrola:
+        'Spremiti kontrole na uređaj bez interneta uz automatsko slanje pri povratku veze',
+      zoneAdmin: 'Pregledavati povijest kontrola i uređivati parkirne zone i cijene',
     },
   },
 

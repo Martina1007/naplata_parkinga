@@ -7,7 +7,6 @@ const ZADANO = {
   tamniNacin: false,
   autoLokacija: true,
   zadanaRegistracija: '',
-  anprUrl: '',
 }
 
 function ucitaj() {
